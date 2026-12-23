@@ -11,6 +11,7 @@ export const ENDING = [
 ];
 export const CREDITS = [
   ['h', 'Mermaid vs Deepones'], ['', ''],
+  ['h', 'Created by'], ['', 'Karl McKay Ritchie'], ['', ''],
   ['h', 'Starring'], ['', 'The Mermaid'], ['', 'and her Trident'], ['', ''],
   ['h', 'The Deep Ones'], ['s:swimmer', 'Swimmer'], ['s:spearman', 'Spearman'], ['s:charger', 'Charger'], ['s:priest', 'Priest'], ['s:diver', 'Hybrid Diver'], ['', ''],
   ['h', 'Sea hazards'], ['s:angler', 'Anglerfish'], ['s:jelly', 'Jellyfish'], ['s:mine', 'Drifting Mine'], ['', ''],
