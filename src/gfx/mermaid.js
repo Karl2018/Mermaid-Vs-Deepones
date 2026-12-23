@@ -1,10 +1,10 @@
-// The mermaid heroine: violet hair, sun-gold tail, teal armour and a gilded trident.
+// The mermaid heroine: copper-red hair, sun-gold tail, teal armour and a gilded trident.
 import { PixBuf, makePal, bake } from './pixel.js';
 
 export const MER = {
   out: '#1a0c26',
   skin: ['#7a3b34', '#b5624a', '#e39a6c', '#ffd0a0'],
-  hair: ['#4a1a6e', '#7d2fa8', '#c04fd6', '#ff9df0'],
+  hair: ['#4e0818', '#96101f', '#d42428', '#ff6a50'],
   tail: ['#8a2a1c', '#d2571e', '#f79a2b', '#ffe07a'],
   fin: ['#a8323a', '#ee6a4a', '#ffb765', '#fff0b0'],
   arm: ['#0c5a63', '#1fa39a', '#7af0d0'],

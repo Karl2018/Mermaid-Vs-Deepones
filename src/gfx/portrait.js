@@ -2,7 +2,7 @@
 import { PixBuf, makePal, bayer, bake } from './pixel.js';
 import { MER } from './mermaid.js';
 
-const P = makePal({ ...MER, skin: ['#6a3030', '#9c5042', '#cc7a58', '#f0a878', '#ffd8ac'], hair: ['#34104e', '#5c2088', '#8a34b4', '#c04fd6', '#f088f0', '#ffc4ff'], blush: '#e88070', lash: '#1a0c26', iris: ['#0c5a63', '#1fa39a', '#7af0d0'] });
+const P = makePal({ ...MER, skin: ['#6a3030', '#9c5042', '#cc7a58', '#f0a878', '#ffd8ac'], hair: ['#3c0814', '#6e0c1c', '#a01420', '#cc2826', '#ee5038', '#ff9272'], blush: '#e88070', lash: '#1a0c26', iris: ['#0c5a63', '#1fa39a', '#7af0d0'] });
 
 /** Bust in profile, looking right, trident over her shoulder. */
 export function portrait() {

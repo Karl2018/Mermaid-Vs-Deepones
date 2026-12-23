@@ -49,7 +49,7 @@ export class Player {
       return true;
     }
     this.hearts--; this.chain = 0; this.inv = C.invuln; this.hurtT = 22; w.shake(5); w.flash(0.35, '#ff4050');
-    w.fx.burst(this.x, this.y, 10, ['#ff9a94', '#ffffff', '#c04fd6'], 2);
+    w.fx.burst(this.x, this.y, 10, ['#ff9a94', '#ffffff', '#dc3524'], 2);
     if (this.hearts <= 0) this.die(w); else audio.sfx('hurt');
     return true;
   }
