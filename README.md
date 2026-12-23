@@ -2,6 +2,8 @@
 
 A retro 16-bit style side-scrolling shooter for the browser. One mermaid and her trident against the Deep Ones, three shoggoths and Father Dagon himself.
 
+An updated version of a game idea I had in 2008.
+
 **Play it: https://karl2018.github.io/Mermaid-Vs-Deepones/**
 
 ![Title screen](docs/title.png)
