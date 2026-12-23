@@ -12,14 +12,19 @@ const S = {
       bb4 - d5 - g5 - f5 d5 | f5 - d5 - bb4 - d5 - | c#5 - e5 - a5 - g5 e5 | c#5 - - - - - . .`,
     drums: 'k...h...|k...h...|k...h...|k...h.h.', drumFrom: 4,
   },
-  level1: {
-    bpm: 138, steps: 8, wave: 'p25', lw: 0.19, arp: '02132120', arpVol: 0.07, bass: 'r.rrr.5.', bassVol: 0.27, echo: 0.22,
-    chords: 'G D Em C G D C D Em Bm C G Am C D D',
-    lead: `d5 - b4 d5 g5 - - f#5 | a5 - f#5 - d5 - - - | g5 - e5 g5 b5 - - a5 | g5 - e5 - c5 - d5 e5 |
-      d5 - b4 d5 g5 - - a5 | b5 - a5 - f#5 - d5 - | e5 - g5 - c6 - b5 g5 | a5 - - - - - . . |
-      b5 - - g5 e5 - g5 b5 | a5 - - f#5 d5 - f#5 a5 | g5 - - e5 c5 - e5 g5 | d5 - g5 - b5 - d6 - |
-      c6 - b5 a5 e5 - a5 - | g5 - e5 g5 c6 - e6 - | d6 - - c6 b5 - a5 - | f#5 - a5 - d6 - . .`,
-    drums: 'k.h.s.h.|k.hks.h.|k.h.s.h.|k.hks.sh',
+  level1: { // calm, drifting reef: pads and bells rather than drums
+    bpm: 84, steps: 8, wave: 'triangle', lw: 0.21, att: 0.05, arp: '02130213', arpWave: 'sine', arpVol: 0.07, arpLen: 1.1, arpEcho: true,
+    padVol: 0.048, bass: 'r....r..', bassVol: 0.18, bassLen: 3, echo: 0.45, echoSteps: 1.5,
+    chords: `Dmaj9 Dmaj9 Bm9 Bm9 Gmaj9 Gmaj9 Em9 A Dmaj9 Dmaj9 Bm9 Bm9 Gmaj9 Gmaj9 Bbmaj9 Cmaj9 \
+Gmaj9 F#m Bm9 Bm9 Gmaj9 F#m Em9 A Bbmaj9 Cmaj9 Dmaj9 Dmaj9 Bbmaj9 Cmaj9 Em9 A`,
+    lead: `. . . . . . . . | . . . . f#5 - e5 - | c#5 - - - - - d5 - | b4 - - - - - . . |
+      . . d5 - b5 - - - | a5 - - - f#5 - - - | g5 - - f#5 d5 - - - | e5 - - - - - . . |
+      . . a5 - - - f#5 - | e5 - - - d5 - a4 - | c#5 - - - d5 - f#5 - | b5 - - - - - . . |
+      d6 - - - b5 - a5 - | f#5 - - - d5 - - - | f5 - - - a5 - - - | g5 - - - - - . . |
+      b4 - d5 - a5 - - - | c#5 - - - f#5 - - - | d5 - - e5 f#5 - - - | a5 - - - - - . . |
+      b5 - - a5 d5 - - - | a5 - - f#5 c#5 - - - | g5 - - - f#5 - d5 - | e5 - - - c#5 - - - |
+      d5 - f5 - c6 - - - | b5 - - - g5 - e5 - | f#5 - - - - - a5 - | e5 - - - - - . . |
+      d6 - - - c6 - a5 - | g5 - - - d5 - e5 - | f#5 - - - g5 - b5 - | a5 - - - - - . .`, drums: '',
   },
   level2: {
     bpm: 112, steps: 8, wave: 'p12', lw: 0.19, arp: '0.1.2.3.', arpVol: 0.075, bass: 'r..r..o.', bassVol: 0.29, echo: 0.4,

@@ -11,9 +11,9 @@ function freq(n) { // "c#5" / "bb4"
   return 440 * 2 ** ((s - 9) / 12 + (+n.slice(i) - 4));
 }
 function chord(name) { // root pitch class plus chord tones, as semitones above C
-  const m = /^([A-G])([#b]?)(m|7|o)?$/.exec(name);
+  const m = /^([A-G])([#b]?)(maj9|m9|m|7|o)?$/.exec(name);
   const root = SEMI[m[1].toLowerCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
-  return { root, tones: { m: [0, 3, 7, 12], 7: [0, 4, 10, 12], o: [0, 3, 6, 12] }[m[3]] || [0, 4, 7, 12] };
+  return { root, tones: { maj9: [0, 4, 11, 14], m9: [0, 3, 10, 14], m: [0, 3, 7, 12], 7: [0, 4, 10, 12], o: [0, 3, 6, 12] }[m[3]] || [0, 4, 7, 12] };
 }
 const midi = n => 440 * 2 ** ((n - 69) / 12);
 const parsed = {};
@@ -68,7 +68,7 @@ export const audio = {
     if (!ac) return;
     killVoices();
     song = name ? { s: compile(name), step: 0, t: ac.currentTime + 0.08 } : null;
-    if (song) { delay.delayTime.value = Math.min(0.9, 60 / song.s.bpm / 2 * 3); delayGain.gain.value = song.s.echo; }
+    if (song) { delay.delayTime.value = Math.min(0.9, 60 / song.s.bpm / 2 * (song.s.echoSteps || 3)); delayGain.gain.value = song.s.echo; }
   },
   stop() { this.play(null); },
   /** Lower the music, e.g. while paused. */
@@ -107,6 +107,20 @@ function hiss(bus, t, dur, vol, type, f, to, q = 0.8) {
   if (bus === musicBus) voices.add(n);
   n.onended = () => { voices.delete(n); n.disconnect(); fl.disconnect(); g.disconnect(); };
 }
+/** Soft swelling chord voice: two detuned saws behind a slowly opening filter. */
+function pad(f, t, dur, vol) {
+  const g = ac.createGain(), fl = ac.createBiquadFilter(), end = t + dur * 1.25;
+  fl.type = 'lowpass'; fl.Q.value = 0.7;
+  fl.frequency.setValueAtTime(350, t); fl.frequency.linearRampToValueAtTime(1100, t + dur * 0.5); fl.frequency.linearRampToValueAtTime(350, end);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.3); g.gain.setValueAtTime(vol, t + dur * 0.8); g.gain.linearRampToValueAtTime(0.0001, end);
+  fl.connect(g); g.connect(musicBus);
+  let left = 2;
+  for (const d of [-6, 6]) {
+    const os = ac.createOscillator(); os.type = 'sawtooth'; os.frequency.value = f; os.detune.value = d;
+    os.connect(fl); os.start(t); os.stop(end); voices.add(os);
+    os.onended = () => { voices.delete(os); os.disconnect(); if (!--left) { fl.disconnect(); g.disconnect(); } };
+  }
+}
 function pump() {
   if (!song || ac.state !== 'running') return;
   const sp = 60 / song.s.bpm / 2;
@@ -116,7 +130,7 @@ function pump() {
 function step(s, i, t, sp) {
   const bar = (i / 8) | 0, k = i % 8, c = s.ch[bar % s.ch.length], n = s.notes[i];
   if (n) {
-    tone(musicBus, s.wave, n.f, t, n.len * sp * 0.95, s.lw, { sus: 0.6, vib: n.len > 2 ? [5.5, 0.006] : 0, echo: true });
+    tone(musicBus, s.wave, n.f, t, n.len * sp * 0.95, s.lw, { sus: 0.6, att: s.att, vib: n.len > 2 ? [5.5, 0.006] : 0, echo: true });
     if (s.harm) { // nearest chord tone under the melody
       const m = Math.round(69 + 12 * Math.log2(n.f / 440)); let h = m - 3;
       while (!c.tones.some(q => ((c.root + q) % 12 + 12) % 12 === ((h % 12) + 12) % 12)) h--;
@@ -124,9 +138,10 @@ function step(s, i, t, sp) {
     }
   }
   const b = s.bass[k], root = 36 + ((c.root + 12) % 12) - (((c.root + 12) % 12) > 7 ? 12 : 0);
-  if (b !== '.') tone(musicBus, 'triangle', midi(root + (b === 'o' ? 12 : b === '5' ? c.tones[2] : 0)), t, sp * 1.1, s.bassVol, { sus: 0.7 });
+  if (b !== '.') tone(musicBus, 'triangle', midi(root + (b === 'o' ? 12 : b === '5' ? c.tones[2] : 0)), t, sp * (s.bassLen || 1.1), s.bassVol, { sus: 0.7 });
   const a = s.arp[k];
-  if (a !== '.') for (let j = 0; j < 2; j++) tone(musicBus, 'p12', midi(60 + ((c.root + 12) % 12) + c.tones[(+a + j) % 4]), t + j * sp / 2, sp * 0.45, s.arpVol);
+  if (a !== '.') for (let j = 0; j < 2; j++) tone(musicBus, s.arpWave || 'p12', midi(60 + ((c.root + 12) % 12) + c.tones[(+a + j) % 4]), t + j * sp / 2, sp * (s.arpLen || 0.45), s.arpVol, { echo: s.arpEcho });
+  if (s.padVol && k === 0) for (const q of c.tones) pad(midi(48 + ((c.root + 12) % 12) + q), t, sp * 8, s.padVol);
   if (s.dr.length && bar >= (s.drumFrom || 0)) {
     const d = s.dr[bar % s.dr.length][k];
     if (d === 'k') { tone(musicBus, 'sine', 150, t, 0.13, 0.5, { to: 38 }); }
