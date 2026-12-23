@@ -1,0 +1,20 @@
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: #05060f; color: #b8d8e8; overflow: hidden; overscroll-behavior: none; font-family: ui-monospace, Menlo, Consolas, monospace; }
+#stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#game { display: block; image-rendering: pixelated; touch-action: none; }
+#pad { display: none; }
+noscript { position: fixed; inset: 40% 0 auto; text-align: center; }
+
+.touch #pad { display: block; }
+.touch #pad > *, .touch #buttons > * { position: fixed; touch-action: none; user-select: none; -webkit-user-select: none; }
+#pad button { border: 2px solid #ffe07a; border-radius: 50%; background: rgba(10, 16, 48, .45); color: #ffe07a; font: 700 13px/1 inherit; font-family: inherit; padding: 0; opacity: .8; }
+#pad button.on { background: rgba(255, 224, 122, .5); color: #120a24; }
+#stick { left: calc(18px + env(safe-area-inset-left)); bottom: calc(20px + env(safe-area-inset-bottom)); width: 128px; height: 128px; border-radius: 50%; border: 2px solid #8ffcff; background: rgba(10, 16, 48, .35); opacity: .75; }
+#nub { position: absolute; left: 37px; top: 37px; width: 50px; height: 50px; border-radius: 50%; background: rgba(143, 252, 255, .55); pointer-events: none; }
+#buttons .f { right: calc(18px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); width: 84px; height: 84px; }
+#buttons .t { right: calc(110px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 62px; height: 62px; }
+#buttons .b { right: calc(30px + env(safe-area-inset-right)); bottom: calc(120px + env(safe-area-inset-bottom)); width: 56px; height: 56px; }
+#pad .p { right: calc(10px + env(safe-area-inset-right)); top: calc(44px + env(safe-area-inset-top)); width: 38px; height: 38px; }
+#pad .m { left: calc(10px + env(safe-area-inset-left)); top: calc(44px + env(safe-area-inset-top)); width: 38px; height: 38px; }
+/* Portrait phones: picture on top, controls below it */
+@media (orientation: portrait) { .touch #stage { bottom: 230px; } }

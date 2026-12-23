@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="A retro 16-bit style side-scrolling shooter: one mermaid, one trident, and Father Dagon.">
+  <meta name="theme-color" content="#05060f">
+  <title>Mermaid vs Deepones</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23e0a838' d='M1 0h1v4h3v-4h1v4h3v-4h1v5h-4v6h-1v-6h-4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="stage"><canvas id="game" width="384" height="216" aria-label="Mermaid vs Deepones game screen">Your browser needs canvas support to play.</canvas></main>
+  <div id="pad" aria-hidden="true">
+    <div id="stick"><div id="nub"></div></div>
+    <div id="buttons">
+      <button type="button" data-btn="bomb" class="b">Bomb</button>
+      <button type="button" data-btn="throw" class="t">Throw</button>
+      <button type="button" data-btn="fire" class="f">Fire</button>
+    </div>
+    <button type="button" data-btn="pause" class="p">II</button>
+    <button type="button" data-btn="mute" class="m">&#9834;</button>
+  </div>
+  <noscript>This game needs JavaScript.</noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
