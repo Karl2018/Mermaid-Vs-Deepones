@@ -1,4 +1,4 @@
-// Shoggoths: metaball masses rasterised into an indexed buffer a dozen times a second.
+// Shoggoths: tar-black, tentacled metaball masses rasterised into an indexed buffer a dozen times a second.
 // Eyes and mouths continually swell out of the surface, look around, and sink back in.
 import { PixBuf, makePal, newCanvas, bayer, bake } from './pixel.js';
 
@@ -8,15 +8,15 @@ const base = {
   gum: ['#4a0a28', '#8a1c40'], tooth: '#f8f0d0', glow: '#ffe66a',
 };
 export const SHOG_PAL = {
-  young: makePal({ ...base, m: ['#1a1030', '#2f2450', '#4a4a7c', '#5f86a0', '#9ad8c8'], sl: ['#2c7a3a', '#8af05a'] }),
-  split: makePal({ ...base, m: ['#0c1c18', '#17382e', '#2c5f42', '#5a8f4a', '#c0d870'], sl: ['#8a6a18', '#ffd84a'], iris: ['#7a4a08', '#ffb020'] }),
-  elder: makePal({ ...base, m: ['#14061e', '#320e3c', '#5c1c56', '#94366a', '#f08098'], sl: ['#18708a', '#5cf0f0'], iris: ['#0a5a7a', '#3af0ff'], glow: '#5cfff0' }),
+  young: makePal({ ...base, halo: '#07040f', m: ['#050409', '#0c0b16', '#181826', '#30384e', '#86a0c4'], sl: ['#2c7a3a', '#8af05a'] }),
+  split: makePal({ ...base, halo: '#3f7a58', m: ['#040605', '#090d0c', '#121917', '#28382f', '#86b094'], sl: ['#8a6a18', '#ffd84a'], iris: ['#7a4a08', '#ffb020'] }),
+  elder: makePal({ ...base, halo: '#6a48a0', m: ['#050308', '#0b0810', '#15101e', '#30244a', '#9c84cc'], sl: ['#18708a', '#5cf0f0'], iris: ['#0a5a7a', '#3af0ff'], glow: '#5cfff0' }),
 };
 const TAU = Math.PI * 2;
 
 export class Shoggoth {
   /** size: canvas edge. r: body radius. eyes/mouths: how many may exist at once. */
-  constructor({ size = 104, r = 34, pal = 'young', eyes = 6, mouths = 2, blobs = 11, seed = 1, fixedEyes = null }) {
+  constructor({ size = 104, r = 34, pal = 'young', eyes = 6, mouths = 2, blobs = 11, seed = 1, fixedEyes = null, arms = 16 }) {
     Object.assign(this, { size, r, nEyes: eyes, nMouths: mouths, seed });
     this.P = SHOG_PAL[pal];
     this.buf = new PixBuf(size, size);
@@ -27,6 +27,12 @@ export class Shoggoth {
       w1: 0.6 + this.rnd() * 1.1, w2: 0.9 + this.rnd() * 1.6, p: this.rnd() * TAU, dir: this.rnd() < 0.5 ? -1 : 1,
     }));
     this.bub = Array.from({ length: 10 }, () => ({ a: this.rnd() * TAU, d: this.rnd() * 0.75, p: this.rnd(), v: 0.5 + this.rnd() * 0.7 }));
+    // tentacles ring the body; the last few grow from its face
+    this.arms = Array.from({ length: arms }, (_, i) => {
+      const front = i >= arms - (arms >> 2), a = front ? 0.5 + this.rnd() * 2.2 : i / (arms - (arms >> 2)) * TAU + this.rnd() * 0.35;
+      return { a, front, len: (front ? 0.95 : 1.15 + this.rnd() * 0.35) * (Math.cos(a) < -0.3 ? 0.8 : 1), w: 1.1 + this.rnd() * 0.9, p: this.rnd() * TAU, th: r * (0.13 + this.rnd() * 0.05), c: this.rnd() < 0.5 ? -1 : 1 };
+    });
+    this.drag = 0;
     this.feats = [];
     if (fixedEyes) for (const [x, y, R] of fixedEyes) this.feats.push({ k: 'eye', x, y, R, life: 1, age: 0, open: 0, want: 0, fixed: true, hurt: 0 });
     this.t = 0; this.sx = 1; this.sy = 1; this.lookX = -1; this.lookY = 0; this.maw = 0; this.agit = 1; this.mawAt = fixedEyes ? [-0.24, 0.66, 0.62] : [-0.42, 0.1, 1]; this.stamp = -99;
@@ -61,6 +67,24 @@ export class Shoggoth {
     if (this.lastFlash !== !!flash) { this.buf.paint(this.c, flash ? this.P.flash : this.P.u32); this.lastFlash = !!flash; }
     return this.c;
   }
+  /** One writhing tentacle: outline pass, then a shaded pass, then suckers. */
+  arm(q, cx, cy, t) {
+    const { r, P, buf } = this, N = 9, pts = [];
+    let a = q.a, x = cx + Math.cos(a) * r * (q.front ? 0.35 : 0.6) * this.sx, y = cy + Math.sin(a) * r * (q.front ? 0.35 : 0.6) * this.sy;
+    for (let i = 0; i <= N; i++) {
+      const k = i / N; pts.push([x + this.drag * k * k * 3.2, y, q.th * (1 - k * 0.8) + 0.5]);
+      a += Math.sin(t * q.w * 1.6 + q.p - i * 0.75) * 0.42 * k + q.c * 0.24 * k; x += Math.cos(a) * r * q.len / N * 1.15; y += Math.sin(a) * r * q.len / N * 1.15;
+    }
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) {
+      const [x0, y0, r0] = pts[i], [x1, y1, r1] = pts[i + 1], dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1, g = pass ? 0 : 1.2, m = Math.max(r0, r1) + g;
+      for (let Y = Math.floor(Math.min(y0, y1) - m); Y <= Math.max(y0, y1) + m; Y++) for (let X = Math.floor(Math.min(x0, x1) - m); X <= Math.max(x0, x1) + m; X++) {
+        const px = X + 0.5 - x0, py = Y + 0.5 - y0, u = Math.max(0, Math.min(1, (px * dx + py * dy) / L)), R = r0 + (r1 - r0) * u + g, ex = (px - dx * u) / R, ey = (py - dy * u) / R;
+        if (ex * ex + ey * ey >= 1) continue;
+        if (pass) buf.shade(X, Y, P.m, 0.4 - ex * 0.26 - ey * 0.46, 0.7); else buf.set(X, Y, q.front ? P.out : P.halo);
+      }
+    }
+    for (let i = 2; i < N; i++) { const [X, Y, R] = pts[i], [X1, Y1] = pts[i - 1], l = Math.hypot(X - X1, Y - Y1) || 1, s = q.c * R * 0.45; buf.set(X - (Y - Y1) / l * s, Y + (X - X1) / l * s, P.m[4]); }
+  }
   raster() {
     const { size: S, r, P, buf } = this, t = this.t / 60 * this.agit, cx = S / 2, cy = S / 2;
     const n = this.blobs.length + 1, bx = new Float32Array(n), by = new Float32Array(n), br = new Float32Array(n);
@@ -71,8 +95,10 @@ export class Shoggoth {
       br[i + 1] = (r * (b.s + 0.08 * Math.sin(t * b.w2 * 2.4 + b.p))) ** 2;
     });
     const d = buf.d; d.fill(0);
+    for (const q of this.arms) if (!q.front) this.arm(q, cx, cy, t);
+    const reach = r * 1.75 * Math.max(1, this.sx, this.sy), lo = Math.max(0, Math.floor(cx - reach)), hi = Math.min(S, Math.ceil(cx + reach));
     const m = P.m, isx = 1 / Math.max(0.6, this.sx), isy = 1 / Math.max(0.6, this.sy);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    for (let y = lo; y < hi; y++) for (let x = lo; x < hi; x++) {
       let f = 0, gx = 0, gy = 0;
       for (let i = 0; i < n; i++) {
         const dx = (x + 0.5 - bx[i]) * (i ? 1 : isx), dy = (y + 0.5 - by[i]) * (i ? 1 : isy), q = br[i] / (dx * dx + dy * dy + 2);
@@ -85,7 +111,7 @@ export class Shoggoth {
       l += Math.sin(x * 0.42 + t * 1.4 + Math.sin(y * 0.3) * 2) * Math.sin(y * 0.37 - t) * 0.09;
       let k = Math.floor(l * 5 + bayer(x, y) * 0.8);
       k = k < 0 ? 0 : k > 4 ? 4 : k;
-      d[y * S + x] = f < 1.12 ? P.out : m[k];
+      d[y * S + x] = f < 1.12 ? P.halo : m[k];
     }
     // surface bubbles that rise, swell and pop
     for (const b of this.bub) {
@@ -95,6 +121,7 @@ export class Shoggoth {
       if (ph > 0.9) { for (let i = 0; i < 6; i++) buf.set(x + Math.cos(i) * R * 1.3, y + Math.sin(i) * R * 1.3, m[4]); continue; }
       for (let i = 0; i < 20; i++) { const q = i / 20 * TAU; buf.set(x + Math.cos(q) * R, y + Math.sin(q) * R, q > 3 && q < 5.2 ? m[4] : m[1]); }
     }
+    for (const q of this.arms) if (q.front) this.arm(q, cx, cy, t);
     for (const f of this.feats) this.feature(f, cx, cy, t);
     if (this.maw > 0.14) { const [mx, my, k] = this.mawAt; this.mouth(cx + r * mx * this.sx, cy + r * my * this.sy, r * 0.46 * k, r * 0.42 * k * this.maw, 0, 1); }
   }
@@ -104,7 +131,7 @@ export class Shoggoth {
     if (this.maw > 0.14 && !f.fixed && Math.hypot(f.x - this.mawAt[0], f.y - this.mawAt[1]) < 0.55 * this.mawAt[2] + f.R) return; // the great maw swallows nearby features
     if (f.k === 'mouth') { this.mouth(x, y, f.R * r * 1.25, f.R * r * 0.8 * f.open * (0.75 + 0.25 * Math.sin(this.t * 0.2 + f.x * 20)), f.rot, 0); return; }
     const R = Math.max(2, f.R * r * (f.fixed ? 1 : 0.6 + 0.4 * f.open)), o = f.open;
-    buf.ellipse(x, y, R + 1.6, R + 1.6, P.m, { bias: 0.1 });
+    buf.ellipse(x, y, R + 1.6, R + 1.6, P.m, { bias: -0.12 });
     if (o < 0.12) { buf.ellipse(x, y, R + 0.6, Math.max(1.2, R * 0.5), P.m[1]); buf.line(x - R, y, x + R - 1, y, P.out); return; }
     buf.ellipse(x, y, R + 1, Math.max(1.3, R * o + 1), P.out);
     buf.ellipse(x, y, R, Math.max(0.8, R * o), f.hurt ? P.iris : P.eye, { dith: 0.2, bias: 0.12 });
@@ -135,7 +162,7 @@ export function buildTentacle(palName) {
   const P = SHOG_PAL[palName];
   return Array.from({ length: 12 }, (_, i) => {
     const r = 9 - i * 0.62, b = new PixBuf(24, 24);
-    b.part(P.out, t => t.ellipse(12, 12, r, r, P.m, { tex: (x, y) => (x + y) % 5 === 0 ? -0.12 : 0 }));
+    b.part(P.halo, t => t.ellipse(12, 12, r, r, P.m, { tex: (x, y) => (x + y) % 5 === 0 ? -0.12 : 0 }));
     if (r > 3) { b.ellipse(12 - r * 0.45, 12 + r * 0.3, r * 0.34, r * 0.34, P.m[4]); b.set(12 - r * 0.45, 12 + r * 0.3, P.gum[1]); }
     return bake(b, P);
   });

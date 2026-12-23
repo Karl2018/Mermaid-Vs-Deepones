@@ -6,7 +6,7 @@ import { Shoggoth } from '../gfx/shoggoth.js';
 import { draw } from '../gfx/pixel.js';
 
 const B = CFG.boss;
-const GORE = { young: ['#9ad8c8', '#4a4a7c', '#8af05a'], split: ['#c0d870', '#2c5f42', '#ffd84a'], elder: ['#f08098', '#94366a', '#5cf0f0'] };
+const GORE = { young: ['#86a0c4', '#0c0b16', '#8af05a'], split: ['#86c094', '#0a120e', '#ffd84a'], elder: ['#b084e0', '#1c1128', '#5cf0f0'] };
 
 class Base {
   constructor(id, w, body) {
@@ -23,6 +23,7 @@ class Base {
   update(w) {
     this.t++; this.st++; if (this.flash > 0) this.flash--; if (this.triCd > 0) this.triCd--;
     const p = w.player, b = this.body; b.lookX = p.x - this.x; b.lookY = p.y - this.y; b.tick();
+    b.drag = lerp(b.drag, clamp((this.px ?? this.x) - this.x, -7, 7), 0.15); this.px = this.x; // tentacles trail behind
     if (this.state === 'enter') {
       this.x = lerp(this.x, this.homeX, 0.028); if (this.st === 40) { audio.sfx('roar'); w.shake(6); } b.maw = clamp(Math.sin(clamp((this.st - 30) / 70, 0, 1) * Math.PI) * 1.4, 0, 1);
       if (this.st > 120) { this.vuln = true; this.go('idle'); }
@@ -54,7 +55,7 @@ class Base {
 }
 
 export class YoungShoggoth extends Base {
-  constructor(w) { super('young', w, new Shoggoth({ size: 116, r: 36, pal: 'young', eyes: 7, mouths: 2, seed: 5 })); }
+  constructor(w) { super('young', w, new Shoggoth({ size: 204, r: 36, pal: 'young', eyes: 7, mouths: 2, seed: 5 })); }
   act(w) {
     const b = this.body, c = this.c, p = w.player, q = this.rage ? 0.75 : 1, W = w.diff.warn; this.jx = 0;
     switch (this.state) {
@@ -94,7 +95,7 @@ export class YoungShoggoth extends Base {
 }
 
 export class SplitShoggoth extends Base {
-  constructor(w) { super('split', w, new Shoggoth({ size: 120, r: 38, pal: 'split', eyes: 8, mouths: 3, seed: 9 })); this.blobs = []; this.splits = 0; }
+  constructor(w) { super('split', w, new Shoggoth({ size: 212, r: 38, pal: 'split', eyes: 8, mouths: 3, seed: 9 })); this.blobs = []; this.splits = 0; }
   act(w) {
     const b = this.body, c = this.c, q = this.rage ? 0.75 : 1, W = w.diff.warn; this.jx = 0;
     switch (this.state) {
@@ -140,7 +141,7 @@ export class SplitShoggoth extends Base {
     const c = this.c; this.go('split'); this.splits++; audio.sfx('squelch'); audio.sfx('explode'); w.shake(6); w.fx.burst(this.x, this.y, 30, GORE.split, 4, 36, { size: 2 });
     for (let i = 0; i < c.blobs; i++) {
       const a = Math.PI * (0.55 + i / (c.blobs - 1) * 0.9);
-      this.blobs.push({ x: this.x + Math.cos(a) * 16, y: this.y + Math.sin(a) * 20, vx: Math.cos(a) * 2.3, vy: Math.sin(a) * 2.3, hp: c.blobHp * w.diff.boss, t: i * 25, flash: 0, triCd: 0, b: new Shoggoth({ size: 46, r: 14, pal: 'split', eyes: 2, mouths: 1, blobs: 6, seed: i + 20 }) });
+      this.blobs.push({ x: this.x + Math.cos(a) * 16, y: this.y + Math.sin(a) * 20, vx: Math.cos(a) * 2.3, vy: Math.sin(a) * 2.3, hp: c.blobHp * w.diff.boss, t: i * 25, flash: 0, triCd: 0, b: new Shoggoth({ size: 84, r: 14, pal: 'split', eyes: 2, mouths: 1, blobs: 6, arms: 8, seed: i + 20 }) });
     }
   }
   get apart() { return this.state === 'split' || this.state === 'merge'; }
@@ -156,12 +157,12 @@ export class SplitShoggoth extends Base {
   onDeath() { if (this.apart && this.blobs.length) { this.x = this.blobs[0].x; this.y = this.blobs[0].y; } this.blobs = []; }
   touches(px, py, r) { return this.apart ? this.state === 'split' && this.st > 12 && this.blobs.some(o => Math.hypot(px - o.x, py - o.y) < 11 + r) : super.touches(px, py, r); }
   aimPoint() { return this.apart && this.blobs.length ? this.blobs[0] : this; }
-  draw(g) { if (!this.apart) return super.draw(g); for (const o of this.blobs) g.drawImage(o.b.render(o.flash > 2), Math.round(o.x - 23), Math.round(o.y - 23)); }
+  draw(g) { if (!this.apart) return super.draw(g); for (const o of this.blobs) g.drawImage(o.b.render(o.flash > 2), Math.round(o.x - 42), Math.round(o.y - 42)); }
 }
 
 const EYES = [[-0.5, -0.36, 0.23], [0.08, -0.52, 0.19], [-0.58, 0.28, 0.21], [0.0, 0.08, 0.26], [0.12, 0.6, 0.18]];
 export class ElderShoggoth extends Base {
-  constructor(w) { super('elder', w, new Shoggoth({ size: 140, r: 46, pal: 'elder', eyes: 3, mouths: 3, seed: 14, fixedEyes: EYES })); this.tent = []; this.set = 0; this.open = 0; this.eyeT = 0; this.nextSweep = 150; this.homeX = 306; this.eyes = this.body.feats.filter(f => f.fixed); }
+  constructor(w) { super('elder', w, new Shoggoth({ size: 244, r: 46, pal: 'elder', eyes: 3, mouths: 3, seed: 14, fixedEyes: EYES })); this.tent = []; this.set = 0; this.open = 0; this.eyeT = 0; this.nextSweep = 150; this.homeX = 306; this.eyes = this.body.feats.filter(f => f.fixed); }
   act(w) {
     const b = this.body, c = this.c, W = w.diff.warn; this.hover(6, 26); this.wobble(); this.jx = 0; b.agit = this.rage ? 2 : 1.2;
     // Eye cycle: two or three open together, look at her, fire, then shut
