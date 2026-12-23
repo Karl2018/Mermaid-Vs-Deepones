@@ -1,6 +1,6 @@
 // Intro, ending, credits and high-score entry.
 import { W, H } from '../config.js';
-import { rand, clamp, TAU, lerp } from '../core/util.js';
+import { rand, clamp, TAU } from '../core/util.js';
 import { input } from '../core/input.js';
 import { audio } from '../core/audio.js';
 import { addScore } from '../core/storage.js';
@@ -59,7 +59,7 @@ class Slides {
     const p = this.pages[this.i]; g.save(); g.beginPath(); g.rect(0, 0, W, PH); g.clip(); PIC[p.scene](g, this.game.art, this.t); g.restore();
     g.fillStyle = '#05060f'; g.fillRect(0, PH, W, H - PH); g.fillStyle = '#e0a838'; g.fillRect(0, PH, W, 1); g.fillStyle = '#8a5a1e'; g.fillRect(0, PH + 1, W, 1);
     const n = Math.max(0, (this.t - 20) * 0.7 | 0); let used = 0; wrap(p.text, 336).forEach((l, i) => { const s = l.slice(0, Math.max(0, n - used)); used += l.length + 1; if (s) text(g, s, 24, PH + 11 + i * 12, '#d8ecf8'); });
-    if (n > p.text.length && this.t % 40 < 26) text(g, '>', W - 14, H - 14, '#ffe07a', 1); text(g, 'Esc: skip', W - 8, 6, '#ffffff', 1);
+    if (n > p.text.length && this.t % 40 < 26) text(g, '>', W - 14, H - 14, '#ffe07a', 1); text(g, input.touch ? 'II: skip' : 'Esc: skip', W - 8, 6, '#ffffff', 1);
     shade(g, Math.max(1 - this.t / 20, this.out / 20));
   }
 }
@@ -95,4 +95,3 @@ export class NameEntry {
     text(g, 'Up and down choose, fire confirms', W / 2, 150, '#8ab0c8', 0.5); text(g, 'Done', W / 2, 168, '#ffe07a', 0.5);
   }
 }
-export { lerp };

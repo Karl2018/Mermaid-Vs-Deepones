@@ -19,7 +19,7 @@ export const CFG = {
   bomb: { damage: 14, bossDamage: 20, invuln: 110, time: 60 },
   score: { chainPerStep: 4, maxMult: 8, bossBonus: 8000, livesBonus: 2000, bombBonus: 500 },
   enemies: { // hw/hh are half extents of the hit box
-    swimmer: { hp: 2, score: 100, hw: 11, hh: 8, speed: 1.5, freq: 0.055, fireChance: 0.35 },
+    swimmer: { hp: 2, score: 100, hw: 11, hh: 8, speed: 1.5, freq: 0.055, fireChance: 0.5 },
     spearman: { hp: 5, score: 250, hw: 8, hh: 13, speed: 1.5, wait: 48, aim: 46, recover: 42, throws: 3, spear: 4 },
     charger: { hp: 6, score: 300, hw: 14, hh: 9, speed: 1.4, track: 0.8, holdAt: 330, trackTime: 50, warn: 42, dash: 6 },
     priest: { hp: 13, score: 600, hw: 10, hh: 16, speed: 1, range: 78, castEvery: 135, cast: 40, orbSpeed: 1.05, block: 0.2 },
@@ -47,5 +47,6 @@ export const CFG = {
     normal: { label: 'Normal', hp: 1, boss: 1, shot: 1, rate: 1, warn: 1, score: 1 },
     hard: { label: 'Hard', hp: 1.35, boss: 1.25, shot: 1.2, rate: 1.4, warn: 0.82, score: 1.5 },
   },
+  levelHp: [1, 1.3, 1.6],                       // later enemies are tougher, to match her growing arsenal
   scroll: [1.1, 1.0, 1.05], bossScroll: 0.35,
 };

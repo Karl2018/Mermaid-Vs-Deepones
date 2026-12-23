@@ -1,5 +1,5 @@
 // Behaviour table for every regular enemy and hazard. Each entry has init, update and frame.
-import { CFG, W, H } from '../config.js';
+import { CFG, H } from '../config.js';
 import { clamp, rand, TAU, hit } from '../core/util.js';
 import { audio } from '../core/audio.js';
 import { draw } from '../gfx/pixel.js';
@@ -114,7 +114,7 @@ export const makeEnemy = () => ({ go });
 /** Prepare a pooled enemy object for use. */
 export function initEnemy(e, w, type, x, y, o) {
   const c = E[type];
-  Object.assign(e, { w, type, x, y, by: y, t: 0, st: 0, state: '', hw: c.hw, hh: c.hh, hp: c.hp * w.diff.hp, score: c.score, drop: o.drop || null, flash: 0, ward: 0, dead: false, jx: 0, triCd: 0, amp: 0, ph: 0, fired: false, dir: 1 });
+  Object.assign(e, { w, type, x, y, by: y, t: 0, st: 0, state: '', hw: c.hw, hh: c.hh, hp: c.hp * w.diff.hp * CFG.levelHp[w.levelIndex], score: c.score, drop: o.drop || null, flash: 0, ward: 0, dead: false, jx: 0, triCd: 0, amp: 0, ph: 0, fired: false, dir: 1 });
   KINDS[type].init(e, o);
 }
 export function drawEnemy(g, e, art) {
@@ -129,4 +129,3 @@ export function drawEnemy(g, e, art) {
   if (e.ward > 0) { g.fillStyle = '#3df0a0'; const n = 26; for (let i = 0; i < n; i++) if ((i + (e.t >> 2)) % 3) { const a = i / n * TAU; g.fillRect(Math.round(x + Math.cos(a) * (e.hw + 6)), Math.round(e.y + Math.sin(a) * (e.hh + 5)), 1 + (i & 1), 1); } }
   if (K.warn && K.warn(e) && e.st % 14 < 10) text(g, '!', x, e.y - e.hh - 13, '#ffe07a', 0.5);
 }
-export { W };

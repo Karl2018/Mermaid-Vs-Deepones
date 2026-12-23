@@ -19,6 +19,7 @@ import { Play } from './scenes/play.js';
 
 const screen = document.getElementById('game'), out = screen.getContext('2d', { alpha: false });
 const frame = newCanvas(W, H), g = frame.getContext('2d', { alpha: false });
+g.imageSmoothingEnabled = false;
 let scale = 1, scan = null;
 
 /** Largest whole-number scale (in device pixels) that fits; fractional only below 1x. */

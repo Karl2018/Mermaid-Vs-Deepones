@@ -1,5 +1,5 @@
 // Large cutscene art: the mermaid's portrait and the sunrise panorama.
-import { PixBuf, makePal, mix, bayer, bake } from './pixel.js';
+import { PixBuf, makePal, bayer, bake } from './pixel.js';
 import { MER } from './mermaid.js';
 
 const P = makePal({ ...MER, skin: ['#6a3030', '#9c5042', '#cc7a58', '#f0a878', '#ffd8ac'], hair: ['#34104e', '#5c2088', '#8a34b4', '#c04fd6', '#f088f0', '#ffc4ff'], blush: '#e88070', lash: '#1a0c26', iris: ['#0c5a63', '#1fa39a', '#7af0d0'] });
@@ -60,4 +60,3 @@ export function sunrise() {
   b.part(Q.out, t => t.poly([[0, 216], [0, 178], [22, 170], [60, 174], [104, 168], [140, 184], [170, 216]], Q.rock, (x, y) => 0.8 - (y - 168) / 52 + bayer(x >> 1, y >> 1) * 0.3));
   return b.toCanvas(Q);
 }
-export { mix };

@@ -98,7 +98,7 @@ export class Play {
       this.hold = 0; this.mark(); this.ev++; this.bossId = next.boss; this.set('warning'); w.fx.zones.clear(); return;
     }
     this.clock += 1 / 60;
-    while (this.ev < E.length && !E[this.ev].boss && E[this.ev].t <= this.clock) { const e = E[this.ev++]; if (e.msg) this.msg = { s: e.msg, t: 210 }; else this.spawners.push({ e, k: 0, wait: 0 }); }
+    while (this.ev < E.length && !E[this.ev].boss && E[this.ev].t <= this.clock) { const e = E[this.ev++]; if (e.msg) this.msg = { s: input.touch ? e.touch : e.msg, t: 210 }; else this.spawners.push({ e, k: 0, wait: 0 }); }
     if (this.msg && --this.msg.t <= 0) this.msg = null;
   }
   emit(w, e, k) {
@@ -128,7 +128,7 @@ export class Play {
       if (k === 1) { if (settings.reduceFlash || t % 40 < 30) art('Warning', long ? 70 : 84, ['#7a1430', '#e03a4a', '#ff9a94', '#fff0e0']); if (long) { mid('The sea itself draws back', 112, '#ffd0a0'); mid('Father Dagon rises', 126, '#ffe07a'); } }
     }
     if (this.state === 'clear' && t > 40) { panel(g, 92, 46, 200, 118); art('Clear!', 52); (this.bonus || []).forEach(([n, a, v], i) => { if (t > 72 + i * 24) { text(g, `${n} ${a} x ${v}`, 112, 98 + i * 14, '#b8d8e8'); text(g, a * v, 274, 98 + i * 14, '#ffe07a', 1); } }); if (t > 150) text(g, `Score ${p.score}`, W / 2, 146, '#ffffff', 0.5); }
-    if (this.state === 'continue') { panel(g, 92, 44, 200, 128); art('Continue?', 52, ['#5c2088', '#c04fd6', '#ff9df0', '#ffffff']); const n = Math.max(0, 9 - (t / 60 | 0)); g.save(); g.translate(W / 2, 92); g.scale(3, 3); text(g, n, 0, 0, n < 4 ? '#ff7a80' : '#ffe07a', 0.5); g.restore(); mid(`Continues left: ${this.continues}`, 126, '#b8d8e8'); mid('Fire: yes    Esc: no', 146, '#ffffff'); }
+    if (this.state === 'continue') { panel(g, 68, 44, 248, 128); art('Continue?', 52, ['#5c2088', '#c04fd6', '#ff9df0', '#ffffff']); const n = Math.max(0, 9 - (t / 60 | 0)); g.save(); g.translate(W / 2, 92); g.scale(3, 3); text(g, n, 0, 0, n < 4 ? '#ff7a80' : '#ffe07a', 0.5); g.restore(); mid(`Continues left: ${this.continues}`, 126, '#b8d8e8'); mid(input.touch ? 'Fire: yes    II: no' : 'Fire: yes    Esc: no', 146, '#ffffff'); }
     if (this.state === 'over') { g.globalAlpha = Math.min(0.75, t / 80); g.fillStyle = '#04040e'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; art('Game Over', 70, ['#7a1430', '#e03a4a', '#ff9a94', '#fff0e0']); mid('The deep keeps what it takes', 112, '#8ab0c8'); mid(`Score ${p.score}`, 132, '#ffe07a'); }
     if (this.state === 'won') { g.globalAlpha = clamp((t - 90) / 70, 0, 1); g.fillStyle = '#ffffff'; if (settings.reduceFlash) g.fillStyle = '#0a1a2a'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     if (this.paused) { g.globalAlpha = 0.5; g.fillStyle = '#04040e'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; panel(g, 72, 40, 240, 138); mid(this.menu.items.length > 5 ? 'Options' : 'Paused', 54, '#ff9df0'); this.menu.draw(g); }
