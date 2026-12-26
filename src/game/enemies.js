@@ -2,6 +2,7 @@
 import { CFG, H } from '../config.js';
 import { clamp, rand, TAU, hit } from '../core/util.js';
 import { audio } from '../core/audio.js';
+import { settings } from '../core/storage.js';
 import { draw } from '../gfx/pixel.js';
 import { text } from '../gfx/font.js';
 
@@ -121,7 +122,7 @@ export function drawEnemy(g, e, art) {
   const K = KINDS[e.type];
   if (K.hidden && K.hidden(e)) return;
   const x = e.x + e.jx, it = art.items;
-  draw(g, art.enemies[e.type][K.frame(e)], x, e.y, e.flash > 0);
+  draw(g, art.enemies[e.type][K.frame(e)], x, e.y, e.flash > 0 && !settings.reduceFlash);
   if (e.drop) { // marked carrier: orbiting glints and a floating emblem
     draw(g, it.hud[e.drop], x, e.y - e.hh - 9 + Math.sin(e.t * 0.1) * 1.5);
     for (let i = 0; i < 6; i++) { const a = e.t * 0.08 + i / 6 * TAU; g.fillStyle = i & 1 ? '#fff0a0' : '#ffffff'; g.fillRect(Math.round(x + Math.cos(a) * (e.hw + 8)), Math.round(e.y + Math.sin(a) * (e.hh + 6)), 2, 2); }

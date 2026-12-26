@@ -213,7 +213,7 @@ export class Dagon {
 
   /* ---- drawing ---- */
   draw(g, w) {
-    const A = w.art.dagon, R = this.rage, fl = this.flash > 2, x = this.x + this.jx, y = this.y;
+    const A = w.art.dagon, R = this.rage, fl = this.flash > 2 && !settings.reduceFlash, x = this.x + this.jx, y = this.y;
     const arm = (h, o, far) => { const sx = x + o.x, sy = y + o.y, s = A.arms.get(h.x - sx, h.y - sy, h.mode, far, R); draw(g, s, sx, sy, fl && !far); };
     if (this.vortex) this.drawWhirl(g);
     arm(this.far, FAR, true);

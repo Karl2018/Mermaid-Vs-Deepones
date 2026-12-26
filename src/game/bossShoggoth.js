@@ -2,6 +2,7 @@
 import { CFG, H } from '../config.js';
 import { clamp, lerp, rand, pick, TAU } from '../core/util.js';
 import { audio } from '../core/audio.js';
+import { settings } from '../core/storage.js';
 import { Shoggoth } from '../gfx/shoggoth.js';
 import { draw } from '../gfx/pixel.js';
 
@@ -50,7 +51,7 @@ class Base {
   aimPoint() { return this; }
   draw(g) {
     if (this.done) return;
-    const S = this.body.size; g.drawImage(this.body.render(this.flash > 2), Math.round(this.x + (this.jx || 0) - S / 2), Math.round(this.y - S / 2));
+    const S = this.body.size; g.drawImage(this.body.render(this.flash > 2 && !settings.reduceFlash), Math.round(this.x + (this.jx || 0) - S / 2), Math.round(this.y - S / 2));
   }
 }
 
@@ -157,7 +158,7 @@ export class SplitShoggoth extends Base {
   onDeath() { if (this.apart && this.blobs.length) { this.x = this.blobs[0].x; this.y = this.blobs[0].y; } this.blobs = []; }
   touches(px, py, r) { return this.apart ? this.state === 'split' && this.st > 12 && this.blobs.some(o => Math.hypot(px - o.x, py - o.y) < 11 + r) : super.touches(px, py, r); }
   aimPoint() { return this.apart && this.blobs.length ? this.blobs[0] : this; }
-  draw(g) { if (!this.apart) return super.draw(g); for (const o of this.blobs) g.drawImage(o.b.render(o.flash > 2), Math.round(o.x - 42), Math.round(o.y - 42)); }
+  draw(g) { if (!this.apart) return super.draw(g); for (const o of this.blobs) g.drawImage(o.b.render(o.flash > 2 && !settings.reduceFlash), Math.round(o.x - 42), Math.round(o.y - 42)); }
 }
 
 const EYES = [[-0.5, -0.36, 0.23], [0.08, -0.52, 0.19], [-0.58, 0.28, 0.21], [0.0, 0.08, 0.26], [0.12, 0.6, 0.18]];
@@ -195,7 +196,7 @@ export class ElderShoggoth extends Base {
     for (const e of this.eyes) if (e.open > 0.5) { const ex = this.x + e.px, ey = this.y + e.py, R = e.R * 46 + 2; if (Math.hypot(x - ex, y - ey) < R + r) return { mult: 1, eye: e }; if (Math.abs(y - ey) < R && x < ex) return null; } // shots reach an open eye through the slime
     return Math.hypot(x - this.x, y - this.y) < 42 + r ? { mult: this.c.bodyMult, tink: true } : null;
   }
-  damage(d, w, h) { if (h && h.eye) h.eye.hurt = 5; if (h && h.tink) { const f = this.flash; super.damage(d, w); this.flash = f; } else super.damage(d, w); }
+  damage(d, w, h) { if (h && h.eye && !settings.reduceFlash) h.eye.hurt = 5; if (h && h.tink) { const f = this.flash; super.damage(d, w); this.flash = f; } else super.damage(d, w); }
   bombHit(d, w) { this.damage(this.open ? d : d * 0.5, w); }
   onDeath() { this.tent = []; for (const e of this.eyes) e.want = 1; }
   touches(px, py, r) { return super.touches(px, py, r) || this.tent.some(q => q.wait <= 0 && q.seg.some((s, k) => Math.hypot(px - s.x, py - s.y) < 7.5 - k * 0.35 + r)); }
